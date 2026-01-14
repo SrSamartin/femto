@@ -7,6 +7,8 @@ import getpass
 import time
 import random
 import string
+import speedtest
+import subprocess
 
 # Diagnostico da Máquina: usuário, sistema operacional, versão do sistema; uso de CPU, RAM e Armazenamento // ipconfig
 
@@ -45,6 +47,7 @@ def diagnostico_completo():
             elif addr.family == socket.AF_INET6:
                 print(f'    IPv6: {addr.address}')
     print('\nDiagnóstico Concluído!\n')
+    time.sleep(60)
 
 # Teste apenas de CPU, RAM e Armazenamento
 
@@ -87,7 +90,6 @@ def ver_ip_statusRede():
 
 def testar_velocidade_internet():
     try:
-        import speedtest
         print('Testando a velocidade da sua internet...')
         st = speedtest.Speedtest()
         st.get_best_server()
@@ -101,7 +103,7 @@ def testar_velocidade_internet():
         print(f'Upload: {upload / 1_000_000:.2f} Mbps')
         print(f'Ping: {ping:.0f} ms')
     except Exception as e:
-        print('\n[!] O teste de velocidade não está disponível neste ambiente...') # <------ ÚNICA RESPOSTA POSSÍVEL NA ATUAL VERSÃO. Possível restrição por parte do SVd arcom
+        print('\n[!] O teste de velocidade não está disponível neste ambiente...')
         print(f'Erro: {e}')
 
 # Limpa arquivos temporários. Tem algumas restrições...
@@ -148,6 +150,26 @@ def gerar_senha():
     print(f'\nSenha gerada com sucesso:\n{senha}\n')
     time.sleep(15) # Timer para usuário copiar senha
 
+# Função que atualiza todos os softwares pendentes na máquina
+
+def atualiza_geral():
+    # windows update
+    comando = 'Get-WindowsUpdate -Install -AcceptAll -AutoReboot -Verbose'
+
+    subprocess.run([
+        "powershell",
+        "-Command",
+        f"Start-Process powershell -Verb RunAs -ArgumentList '-Command \"{comando}\"'"
+    ])
+
+    # winget update
+    print('Atualizando seus programas, por favor aguarde...')
+    time.sleep(5)
+    os.system('winget update --all')
+    print('Seus programas estão atualizados!')
+
+
+
 # Menu interativo com loop | Executa a função correspondente à resposta
 while True:
     print("""
@@ -162,9 +184,10 @@ while True:
 1. Fazer diagnóstico completo
 2. Ver uso de CPU/RAM/Disco
 3. Ver IP e status da rede
-4. Testar velocidade da internet
+4. Teste de Velocidade
 5. Limpeza do Sistema
-6. Gerar senha segura   
+6. Gerar senha segura
+7. Atualizar Windows & Softwares
 0. Sair
 """)
     
@@ -176,7 +199,8 @@ while True:
         '3': ver_ip_statusRede,
         '4': testar_velocidade_internet,
         '5': limpar_temporarios,
-        '6': gerar_senha
+        '6': gerar_senha,
+        '7': atualiza_geral
     }
     # Condição nova. Controle do loop do menu
     if resposta in opcoes:
